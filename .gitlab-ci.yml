@@ -1,0 +1,24 @@
+stages:
+  - build
+  - test
+  - run
+
+build_app:
+  stage: build
+  tags: 
+    - cli
+  script:
+    - docker build -t my-app:latest .
+
+run_e2e_tests:
+  stage: test
+  image: mcr.microsoft.com/playwright/python:v1.58.0-jammy
+  tags:
+    - docker
+  before_script:
+    - apt-get update && apt-get install -y make
+  script:
+    - pip install uv
+    - make install
+    - uv run playwright install-deps chromium
+    - make run-ci

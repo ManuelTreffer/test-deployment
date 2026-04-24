@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Passwort Generator</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f4f9; }
+        .container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        input { width: 50px; padding: 5px; margin: 10px; }
+        button { background-color: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+        #result { margin-top: 20px; word-break: break-all; font-family: monospace; background: #eee; padding: 10px; border-radius: 4px; display: none; }
+        .strength { font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Passwort Generator</h2>
+    <label for="length">Länge:</label>
+    <input type="number" id="length" value="12" min="4" max="50">
+    <button id="gen-btn" onclick="generate()">Erstellen</button>
+
+    <div id="result-box">
+        <div id="result"></div>
+        <div id="strength-display" class="strength"></div>
+    </div>
+</div>
+
+<script>
+    async function generate() {
+        const length = document.getElementById('length').value;
+        const resDiv = document.getElementById('result');
+        const strDiv = document.getElementById('strength-display');
+
+        const response = await fetch('/generate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({length: length})
+        });
+        
+        const data = await response.json();
+        
+        if (data.password) {
+            resDiv.innerText = data.password;
+            resDiv.style.display = 'block';
+            strDiv.innerText = "Stärke: " + data.strength;
+            strDiv.style.color = data.strength === "Stark" ? "green" : "orange";
+        }
+    }
+</script>
+</body>
+</html>
